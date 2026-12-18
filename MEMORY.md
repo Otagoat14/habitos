@@ -21,6 +21,8 @@ aporte.
   no con barritas. Ninguno cumplido = vacío. Función `lvl(a,b)` compartida por la semana
   de Hoy y el mapa general: ≤34% tenue, ≤50% medio, >50% fuerte, 100% lima sólido.
 - Tarjetas de hábito sin info extra (ni racha ni historial); sin leyenda en Hoy.
+- El botón para marcar un hábito es un CÍRCULO (no cuadro): al usuario le gusta así.
+  Al rediseñar, no cambiar formas de elementos que no pidió cambiar.
 - Probó letras lima sobre negro (invertido) y prefirió letras blancas.
 - Ícono: fondo lima con check negro.
 
