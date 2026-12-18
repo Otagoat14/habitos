@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 button:focus-visible,input:focus-visible{outline:3px solid var(--band);outline-offset:2px}
 .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:500}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
-.hero-top>span{color:var(--band);display:flex;align-items:center;gap:8px}
+.hero-top>span{color:var(--band);display:flex;align-items:center;gap:8px;white-space:nowrap}
 #install{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--band);color:var(--band);flex:none}
 .hero{display:flex;align-items:flex-end;gap:16px;margin:22px 0 0;font-weight:400}
 .hero .lbl{font-family:var(--disp);color:var(--band);font-size:clamp(46px,14vw,64px);line-height:.8}
@@ -117,12 +117,16 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{color:var(--band);font-weight:700;min-height:40px;padding:0 10px}
 #toast button:empty{display:none}
-.backup{padding:22px 0}
-.backup p{color:var(--mute);margin:4px 0 14px;font-size:15px}
-.backup .acts{margin-top:0}
-.backup label.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 20px;border-radius:14px;font-weight:700;background:var(--soft);margin:0;cursor:pointer}
+.tools{display:flex;align-items:center;gap:8px;flex:none}
+#bkBtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;color:var(--band)}
+#bkBtn svg,.opt svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.backup p{color:var(--mute);margin:0 0 8px;font-size:15px}
+.backup .opt{display:flex;align-items:center;gap:14px;width:100%;margin:10px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer;font-weight:400}
+.opt svg{width:26px;height:26px;color:var(--band)}
+.opt b{display:block;font-size:17px;font-weight:700}
+.opt small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
 .backup input{position:absolute;opacity:0;width:1px;height:1px}
-.backup input:focus-visible+label{outline:3px solid var(--ink);outline-offset:2px}
+.backup input:focus-visible+label{outline:3px solid var(--band);outline-offset:2px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -134,7 +138,10 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border
     <section id="v-hoy">
       <div class="hero-top">
         <span class="mono"><span id="date">Hoy</span></span>
-        <button id="install" class="mono" hidden>Instalar app</button>
+        <div class="tools">
+          <button id="install" class="mono" hidden>Instalar</button>
+          <button id="bkBtn" aria-label="Copia de seguridad" title="Copia de seguridad" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg></button>
+        </div>
       </div>
       <h1 class="hero" aria-live="polite"><span class="lbl" id="heroLbl">Hoy</span><span class="num" id="pct">0</span></h1>
       <p class="mono" id="heroSub">de 0 hábitos</p>
@@ -160,14 +167,6 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border
     <section id="v-prog" hidden>
       <div class="sec"><h2>Tu progreso</h2><span>últimas 17 semanas</span></div>
       <div id="prog"></div>
-      <div class="backup" id="backup" hidden>
-        <h2>Copia de seguridad</h2>
-        <p>Tus hábitos se guardan solo en este celular. Guarda una copia de vez en cuando para no perderlos si cambias de teléfono o borras los datos del navegador.</p>
-        <div class="acts">
-          <button type="button" id="exp">Guardar copia</button>
-          <input type="file" id="imp" accept="application/json,.json"><label class="btn" for="imp">Restaurar copia</label>
-        </div>
-      </div>
     </section>
   </div>
 </main>
@@ -193,6 +192,16 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border
       <button type="button" id="fCancel">Cancelar</button>
       <button type="submit" class="pri">Guardar</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="bk">
+  <form method="dialog" class="backup">
+    <h3>Copia de seguridad</h3>
+    <p>Tus hábitos se guardan solo en este celular. Guarda una copia de vez en cuando para no perderlos si cambias de teléfono o borras los datos del navegador.</p>
+    <button type="button" class="opt" id="exp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16"/></svg><span><b>Guardar copia</b><small>Descarga un archivo con todos tus hábitos.</small></span></button>
+    <input type="file" id="imp" accept="application/json,.json"><label class="opt" for="imp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 19h16"/></svg><span><b>Cargar copia</b><small>Abre un archivo guardado antes. Reemplaza los hábitos de ahora (puedes deshacerlo).</small></span></label>
+    <div class="acts"><button type="submit" style="flex:1">Cerrar</button></div>
   </form>
 </dialog>
 
@@ -353,7 +362,7 @@ function render(){
   if(view==='hoy')renderList();else renderProg();
   $('v-hoy').hidden=view!=='hoy';$('v-prog').hidden=view!=='prog';
   $('t-hoy').setAttribute('aria-selected',view==='hoy');$('t-prog').setAttribute('aria-selected',view==='prog');
-  $('backup').hidden=mode!=='local';
+  $('bkBtn').hidden=mode!=='local';
   $('presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-p="${i}">${esc(p[0])}</button>`).join('');
 }
 function setStatus(t){$('status').textContent=t}
@@ -458,7 +467,10 @@ function clean(raw){
   }
   return out;
 }
+$('bkBtn').onclick=()=>$('bk').showModal();
+$('bk').addEventListener('click',e=>{if(e.target===$('bk'))$('bk').close()});
 $('exp').onclick=()=>{
+  $('bk').close();
   const blob=new Blob([JSON.stringify({app:'habitos',version:1,saved:new Date().toISOString(),habits},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='habitos-'+key(today())+'.json';
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -466,6 +478,7 @@ $('exp').onclick=()=>{
 };
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('bk').close();
   try{
     const j=JSON.parse(await f.text());const next=clean(j.habits||j);
     if(!Object.keys(next).length){toast('Ese archivo no tiene hábitos');return}

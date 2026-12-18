@@ -4,7 +4,9 @@ aporte.
 
 ## Estado actual
 - PWA instalable publicada en https://otagoat14.github.io/habitos/ (repo Otagoat14/habitos, rama main).
-- Datos en localStorage del celular (clave `habitos.v1`); copia de seguridad JSON en Progreso.
+- Datos en localStorage del celular (clave `habitos.v1`). Copia de seguridad JSON: botón
+  con ícono de caja arriba a la derecha en Hoy (`#bkBtn`) que abre la ventana `#bk` con
+  "Guardar copia" y "Cargar copia". Ya no está en Progreso (al usuario le parecía feo).
 - Existe también una copia como artifact de claude.ai (guarda en la cuenta); no se
   mantiene sincronizada salvo que el usuario lo pida.
 - Pantalla Hoy: número grande (Hoy/Ayer/día + hábitos hechos), fila de 3 estadísticas
