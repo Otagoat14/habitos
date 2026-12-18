@@ -82,9 +82,6 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2}
 nav button[aria-selected=true]{color:var(--ink)}
 nav button[aria-selected=true] svg{stroke:var(--band)}
 .card{padding:18px 0;border-bottom:1px solid var(--line)}
-.card .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.card .sw{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
-.card .hd b{font-size:18px;flex:1;overflow-wrap:anywhere}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .stats div{font-size:13px;color:var(--mute);line-height:1.3}
 .stats strong{display:block;font-family:var(--disp);font-size:36px;color:var(--ink);font-weight:400;line-height:1}
@@ -93,9 +90,14 @@ nav button[aria-selected=true] svg{stroke:var(--band)}
 .heat i.on{background:var(--c)}.heat i.no{opacity:.4}.heat i.fut{visibility:hidden}
 .heat i.l1,.scale i.l1{background:rgba(198,255,52,.16)}.heat i.l2,.scale i.l2{background:rgba(198,255,52,.4)}.heat i.l3,.scale i.l3{background:rgba(198,255,52,.68)}.heat i.l4,.scale i.l4{background:var(--band)}
 .scale{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;color:var(--mute);font-size:12px}
+.scale i.on{background:var(--c)}
+.filt{display:flex;gap:8px;overflow-x:auto;margin:6px -18px 4px;padding:4px 18px 8px;scrollbar-width:none}
+.filt::-webkit-scrollbar{display:none}
+.filt button{flex:none;display:flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:14px;white-space:nowrap;max-width:75vw;overflow:hidden;text-overflow:ellipsis}
+.filt button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:var(--bink)}
+.filt .sw{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .scale i{width:13px;height:13px;border-radius:3px;background:var(--soft)}.scale i:first-of-type{margin-left:4px}.scale i:last-of-type{margin-right:4px}
 .legend{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
-.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c)}
 dialog{border:1px solid var(--line);border-bottom:0;padding:0;width:100%;max-width:560px;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);max-height:92vh}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 dialog form{padding:22px max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(20px,env(safe-area-inset-left,0px))}
@@ -306,39 +308,46 @@ function renderList(){
     </li>`}).join('');
   if(!loaded)$('list').innerHTML='<li class="note">Cargando tus hábitos…</li>';
 }
+let progF='all';   // filtro del mapa: 'all' o id de un hábito
 function renderProg(){
   const hs=list();
   if(!hs.length){$('prog').innerHTML='<p class="note">Cuando agregues hábitos, aquí verás tus rachas y un mapa de cada día cumplido.</p>';return}
+  if(progF!=='all'&&!habits[progF])progF='all';
+  const h=progF==='all'?null:habits[progF];
   const t=today();const mon=add(t,-((t.getDay()+6)%7)-16*7);
-  // mapa general: más intenso cuanto más se cumplió ese día
-  let all='',full=0;
-  for(let d=mon,i=0;i<17*7;i++,d=add(d,1)){
-    const k=key(d),[a,b]=dayProgress(k);
-    if(b&&a===b)full++;
-    const lv=d>t?'fut':!b?'no':lvl(a,b);
-    all+=`<i class="${lv}" title="${fmtDay(k)}${b?`: ${a} de ${b}`:''}"></i>`;
-  }
-  const [,st,be]=overall();
-  const allCard=`<div class="card all">
-      <div class="hd"><b>Todos los hábitos</b></div>
-      <div class="stats"><div><strong>${full}</strong>días completos</div><div><strong>${st}</strong>racha actual</div><div><strong>${be}</strong>mejor racha</div></div>
-      <div class="heat">${all}</div>
-      <div class="legend"><span>${MON[mon.getMonth()]}</span><span>hoy</span></div>
-      <div class="scale" aria-hidden="true">Nada<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>Todo</div>
-    </div>`;
-  $('prog').innerHTML=allCard+hs.map(h=>{
-    const s=startOf(h);let cells='';
+  const chips=`<div class="filt" role="group" aria-label="Filtrar mapa">`+
+    `<button data-f="all" aria-pressed="${!h}">Todos</button>`+
+    hs.map(x=>`<button data-f="${esc(x.id)}" aria-pressed="${h===x}" style="--c:${okColor(x.color)}"><span class="sw"></span>${esc(x.name)}</button>`).join('')+`</div>`;
+  let cells='',stats,scale;
+  if(!h){
+    // todos: más intenso cuanto más se cumplió ese día
+    let full=0;
     for(let d=mon,i=0;i<17*7;i++,d=add(d,1)){
-      const k=key(d);cells+=`<i class="${d>t?'fut':isDone(h,k)?'on':(!sched(h,d)||d<s)?'no':''}" title="${fmtDay(k)}"></i>`;
+      const k=key(d),[a,b]=dayProgress(k);
+      if(b&&a===b)full++;
+      cells+=`<i class="${d>t?'fut':!b?'no':lvl(a,b)}" title="${fmtDay(k)}${b?`: ${a} de ${b}`:''}"></i>`;
     }
-    const r=rate(h,30);
-    return `<div class="card" style="--c:${okColor(h.color)}">
-      <div class="hd"><span class="sw"></span><b>${esc(h.name)}</b></div>
-      <div class="stats"><div><strong>${streak(h)}</strong>racha actual</div><div><strong>${best(h)}</strong>mejor racha</div><div><strong>${r}%</strong>últimos 30 días<div class="bar"><i style="width:${r}%"></i></div></div></div>
+    const [r,st,be]=overall();
+    stats=`<div><strong>${full}</strong>días completos</div><div><strong>${st}</strong>racha actual</div><div><strong>${be}</strong>mejor racha</div>`;
+    scale=`Nada<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>Todo`;
+  }else{
+    const s0=startOf(h);
+    for(let d=mon,i=0;i<17*7;i++,d=add(d,1)){
+      const k=key(d);cells+=`<i class="${d>t?'fut':isDone(h,k)?'on':(!sched(h,d)||d<s0)?'no':''}" title="${fmtDay(k)}"></i>`;
+    }
+    stats=`<div><strong>${streak(h)}</strong>racha actual</div><div><strong>${best(h)}</strong>mejor racha</div><div><strong>${rate(h,30)}%</strong>últimos 30 días</div>`;
+    scale=`Sin hacer<i></i><i class="on"></i>Hecho`;
+  }
+  $('prog').innerHTML=chips+`<div class="card" style="--c:${h?okColor(h.color):'var(--band)'}">
+      <div class="stats">${stats}</div>
       <div class="heat">${cells}</div>
       <div class="legend"><span>${MON[mon.getMonth()]}</span><span>hoy</span></div>
-    </div>`}).join('');
+      <div class="scale" aria-hidden="true">${scale}</div>
+    </div>`;  // que el filtro elegido quede a la vista en la fila de botones
+  const f=$('prog').querySelector('.filt'),c=f.querySelector('[aria-pressed=true]');
+  if(c.offsetLeft+c.offsetWidth>f.clientWidth)f.scrollLeft=c.offsetLeft-f.clientWidth/2+c.offsetWidth/2;
 }
+$('prog').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){progF=b.dataset.f;renderProg()}});
 function render(){
   renderHeader();
   if(view==='hoy')renderList();else renderProg();
