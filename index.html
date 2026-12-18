@@ -105,6 +105,9 @@ nav button[aria-selected=true] svg{stroke:var(--band)}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
 .heat i{aspect-ratio:1;border-radius:3px;background:var(--soft)}
 .heat i.on{background:var(--c)}.heat i.no{opacity:.4}.heat i.fut{visibility:hidden}
+.heat i.l1,.scale i.l1{background:rgba(198,255,52,.16)}.heat i.l2,.scale i.l2{background:rgba(198,255,52,.4)}.heat i.l3,.scale i.l3{background:rgba(198,255,52,.68)}.heat i.l4,.scale i.l4{background:var(--band)}
+.scale{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;color:var(--mute);font-size:12px}
+.scale i{width:13px;height:13px;border-radius:3px;background:var(--soft)}.scale i:first-of-type{margin-left:4px}.scale i:last-of-type{margin-right:4px}
 .legend{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:6px}
 .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c)}
 dialog{border:1px solid var(--line);border-bottom:0;padding:0;width:100%;max-width:560px;margin:auto auto 0;border-radius:24px 24px 0 0;background:var(--bg);color:var(--ink);max-height:92vh}
@@ -325,7 +328,23 @@ function renderProg(){
   const hs=list();
   if(!hs.length){$('prog').innerHTML='<p class="note">Cuando agregues hábitos, aquí verás tus rachas y un mapa de cada día cumplido.</p>';return}
   const t=today();const mon=add(t,-((t.getDay()+6)%7)-16*7);
-  $('prog').innerHTML=hs.map(h=>{
+  // mapa general: más intenso cuanto más se cumplió ese día
+  let all='',full=0;
+  for(let d=mon,i=0;i<17*7;i++,d=add(d,1)){
+    const k=key(d),[a,b]=dayProgress(k),f=b?a/b:0;
+    if(b&&a===b)full++;
+    const lv=d>t?'fut':!b?'no':f===1?'l4':f>2/3?'l3':f>1/3?'l2':f>0?'l1':'';
+    all+=`<i class="${lv}" title="${fmtDay(k)}${b?`: ${a} de ${b}`:''}"></i>`;
+  }
+  const [,st,be]=overall();
+  const allCard=`<div class="card all">
+      <div class="hd"><b>Todos los hábitos</b></div>
+      <div class="stats"><div><strong>${full}</strong>días completos</div><div><strong>${st}</strong>racha actual</div><div><strong>${be}</strong>mejor racha</div></div>
+      <div class="heat">${all}</div>
+      <div class="legend"><span>${MON[mon.getMonth()]}</span><span>hoy</span></div>
+      <div class="scale" aria-hidden="true">Nada<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>Todo</div>
+    </div>`;
+  $('prog').innerHTML=allCard+hs.map(h=>{
     const s=startOf(h);let cells='';
     for(let d=mon,i=0;i<17*7;i++,d=add(d,1)){
       const k=key(d);cells+=`<i class="${d>t?'fut':isDone(h,k)?'on':(!sched(h,d)||d<s)?'no':''}" title="${fmtDay(k)}"></i>`;
