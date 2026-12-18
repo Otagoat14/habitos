@@ -1,5 +1,5 @@
 // Hace que la app abra sin conexión. Cambia VERSION al publicar cambios grandes.
-const VERSION = 'habitos-v1';
+const VERSION = 'habitos-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
