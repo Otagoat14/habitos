@@ -18,6 +18,10 @@ aporte.
   y el número más grande a la derecha (en las 17 semanas del mapa). Luego UN solo mapa
   de calor: Todos = tono de lima según % del día; hábito = su color. Sin racha ni mejor
   racha en Progreso (el usuario las quitó). Filtro en variable `progF`.
+- El menú del embudo tiene dos grupos: Hábito y Período (`PERIODS`: 1 mes=5 sem,
+  3 meses=13, 4 meses=17 por defecto, 6 meses=26, 1 año=52; variable `progW`). Ambos
+  se recuerdan en localStorage `habitos.vista`. 1 mes = vista de calendario (L–D con
+  número del día); 1 año = mapa que se desliza de lado y abre mostrando hoy.
 
 ## Diseño (decidido por el usuario)
 - Fondo negro #000, acento verde lima #C6FF34, letras blancas.
