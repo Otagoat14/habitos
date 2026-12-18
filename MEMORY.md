@@ -18,7 +18,9 @@ aporte.
 - Estilo de referencia: `inspiracion/` (números grandes Bebas Neue, etiquetas en
   JetBrains Mono en mayúsculas, cuadritos tipo historial).
 - Progreso de un día se muestra con la tonalidad del lima (más intenso = más cumplido),
-  no con barritas. Ninguno cumplido = vacío.
+  no con barritas. Ninguno cumplido = vacío. Función `lvl(a,b)` compartida por la semana
+  de Hoy y el mapa general: ≤34% tenue, ≤50% medio, >50% fuerte, 100% lima sólido.
+- Tarjetas de hábito sin info extra (ni racha ni historial); sin leyenda en Hoy.
 - Probó letras lima sobre negro (invertido) y prefirió letras blancas.
 - Ícono: fondo lima con check negro.
 
