@@ -101,9 +101,9 @@ nav button[aria-selected=true] svg{stroke:var(--band)}
 .big span{font-family:var(--disp);font-size:clamp(30px,9vw,42px);line-height:.95;color:var(--band)}
 .big strong{font-family:var(--disp);font-size:clamp(88px,28vw,128px);line-height:.8;font-weight:400}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
-.hwrap{overflow-x:auto;scrollbar-width:none}.hwrap::-webkit-scrollbar{display:none}
-.hwrap.wide>div{width:max-content}
-.heat.wide{grid-auto-columns:12px}
+/* bloques de 13 semanas: mismo tamaño de cuadro en todos los períodos */
+.heat.q{grid-auto-columns:calc((100% - 36px)/13)}
+.blk+.blk{margin-top:18px}
 .heat.cal,.calh{grid-template-rows:none;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-flow:row;gap:6px}
 .heat.cal i{border-radius:7px;display:grid;place-items:center;font:500 12px var(--mono);color:var(--mute)}
 .heat.cal i.on,.heat.cal i.l3,.heat.cal i.l4{color:var(--bink)}.heat.cal i.l1,.heat.cal i.l2{color:var(--ink)}
@@ -183,7 +183,7 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border
     </section>
     <section id="v-prog" hidden>
       <div class="phd">
-        <div><h2>Tu progreso</h2><p class="mono" id="pSub">Todos los hábitos · 4 meses</p></div>
+        <div><h2>Tu progreso</h2><p class="mono" id="pSub">Todos los hábitos · 3 meses</p></div>
         <div class="fwrap" id="fwrap">
           <button class="fbtn" id="fBtn" aria-label="Filtrar el mapa" aria-haspopup="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg></button>
           <div class="fmenu" id="fMenu" role="menu" hidden></div>
@@ -343,7 +343,7 @@ function renderList(){
 // vista del mapa: hábito ('all' o id) y período en semanas; se recuerda en este aparato
 const PERIODS=[[5,'1 mes'],[13,'3 meses'],[17,'4 meses'],[26,'6 meses'],[52,'1 año']];
 const VKEY='habitos.vista';
-let progF='all',progW=17;
+let progF='all',progW=13;
 try{const v=JSON.parse(localStorage.getItem(VKEY)||'{}');if(typeof v.f==='string')progF=v.f;if(PERIODS.some(p=>p[0]===v.w))progW=v.w}catch(e){}
 const saveView=()=>{try{localStorage.setItem(VKEY,JSON.stringify({f:progF,w:progW}))}catch(e){}};
 function renderProg(){
@@ -354,43 +354,49 @@ function renderProg(){
   const h=progF==='all'?null:habits[progF];
   const t=today();const mon=add(t,-((t.getDay()+6)%7)-(W-1)*7);
   $('pSub').textContent=(h?h.name:'Todos los hábitos')+' · '+pl;
-  $('fBtn').classList.toggle('on',!!h||W!==17);
+  $('fBtn').classList.toggle('on',!!h||W!==13);
   const ck='<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   $('fMenu').innerHTML=`<div class="grp mono" role="presentation">Hábito</div>`+
     `<button role="menuitemradio" data-f="all" aria-checked="${!h}"><span>Todos los hábitos</span>${ck}</button>`+
     hs.map(x=>`<button role="menuitemradio" data-f="${esc(x.id)}" aria-checked="${h===x}" style="--c:${okColor(x.color)}"><i class="sw"></i><span>${esc(x.name)}</span>${ck}</button>`).join('')+
     `<div class="sep" role="separator"></div><div class="grp mono" role="presentation">Período</div>`+
     PERIODS.map(([w,l])=>`<button role="menuitemradio" data-w="${w}" aria-checked="${w===W}"><span>${l}</span>${ck}</button>`).join('');
-  let cells='',done=0,scale;const cal=W<=5;   // 1 mes: vista de calendario
+  const cal=W<=5;   // 1 mes: vista de calendario
+  let cells=[],done=0,scale;
   if(!h){
     // todos: más intenso cuanto más se cumplió ese día
     for(let d=mon,i=0;i<W*7;i++,d=add(d,1)){
       const k=key(d),[a,b]=dayProgress(k);
       if(b&&a===b)done++;
-      cells+=`<i class="${d>t?'fut':!b?'no':lvl(a,b)}" title="${fmtDay(k)}${b?`: ${a} de ${b}`:''}">${cal?d.getDate():''}</i>`;
+      cells.push(`<i class="${d>t?'fut':!b?'no':lvl(a,b)}" title="${fmtDay(k)}${b?`: ${a} de ${b}`:''}">${cal?d.getDate():''}</i>`);
     }
     scale=`Nada<i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i>Todo`;
   }else{
     const s0=startOf(h);
     for(let d=mon,i=0;i<W*7;i++,d=add(d,1)){
       const k=key(d),on=d<=t&&isDone(h,k);if(on)done++;
-      cells+=`<i class="${d>t?'fut':on?'on':(!sched(h,d)||d<s0)?'no':''}" title="${fmtDay(k)}">${cal?d.getDate():''}</i>`;
+      cells.push(`<i class="${d>t?'fut':on?'on':(!sched(h,d)||d<s0)?'no':''}" title="${fmtDay(k)}">${cal?d.getDate():''}</i>`);
     }
     scale=`Sin hacer<i></i><i class="on"></i>Hecho`;
   }
-  // 1 mes: calendario (una fila por semana); un año: se desliza de lado
-  const wide=W>26,from=MON[mon.getMonth()]+(mon.getFullYear()!==t.getFullYear()?' '+mon.getFullYear():'');
+  const mname=d=>MON[d.getMonth()]+(d.getFullYear()!==t.getFullYear()?' '+d.getFullYear():'');
+  let map;
+  if(cal){
+    map=`<div class="calh mono" aria-hidden="true">${WD.map(w=>`<span>${w[0]}</span>`).join('')}</div><div class="heat cal">${cells.join('')}</div>`;
+  }else{
+    // más de 3 meses: bloques de 13 semanas hacia abajo, el más reciente arriba
+    map='';
+    for(let e=W;e>0;e-=13){
+      const b0=Math.max(0,e-13),first=add(mon,b0*7),last=add(mon,e*7-1);
+      map+=`<div class="blk"><div class="heat q">${cells.slice(b0*7,e*7).join('')}</div>
+        <div class="legend">${e-b0<13?`<span>${mname(first)} – ${mname(last)}</span>`:`<span>${mname(first)}</span><span>${e===W?'hoy':mname(last)}</span>`}</div></div>`;
+    }
+  }
   $('prog').innerHTML=`<div class="big"><span>Días<br>completados</span><strong>${done}</strong></div>
     <div class="card" style="--c:${h?okColor(h.color):'var(--band)'}">
-      ${cal?`<div class="calh mono" aria-hidden="true">${WD.map(w=>`<span>${w[0]}</span>`).join('')}</div>`:''}
-      <div class="hwrap${wide?' wide':''}"><div>
-        <div class="heat${wide?' wide':cal?' cal':''}">${cells}</div>
-        ${cal?'':`<div class="legend"><span>${from}</span><span>hoy</span></div>`}
-      </div></div>
+      ${map}
       <div class="scale" aria-hidden="true">${scale}</div>
     </div>`;
-  // mostrar el final (hoy); se espera a que la pantalla sea visible
-  if(wide)requestAnimationFrame(()=>{const w=$('prog').querySelector('.hwrap.wide');if(w)w.scrollLeft=w.scrollWidth});
 }
 function openFilter(){$('fMenu').hidden=false;$('fBtn').setAttribute('aria-expanded','true');const c=$('fMenu').querySelector('[aria-checked=true]');c&&c.focus()}
 function closeFilter(focus){if($('fMenu').hidden)return;$('fMenu').hidden=true;$('fBtn').setAttribute('aria-expanded','false');if(focus)$('fBtn').focus()}
