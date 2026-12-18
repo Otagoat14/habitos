@@ -12,9 +12,12 @@ aporte.
 - Pantalla Hoy: número grande (Hoy/Ayer/día + hábitos hechos), fila de 3 estadísticas
   (cumplimiento 30 días, racha de días completos, mejor), semana en cuadritos y
   tarjetas de hábito simples (botón, nombre, ⋯).
-- Pantalla Progreso: UN solo mapa de calor (17 semanas) con filtros arriba (botones
-  deslizables): "Todos" (tono de lima según % cumplido del día; días completos, racha,
-  mejor) o un hábito (su color; racha, mejor, % 30 días). Filtro en variable `progF`.
+- Pantalla Progreso: título "Tu progreso" + subtítulo con el filtro activo; a la derecha
+  botón de embudo (`#fBtn`) que despliega el menú `#fMenu` (Todos / cada hábito; se
+  pinta lima si hay un hábito elegido). Debajo "DÍAS COMPLETADOS" grande a la izquierda
+  y el número más grande a la derecha (en las 17 semanas del mapa). Luego UN solo mapa
+  de calor: Todos = tono de lima según % del día; hábito = su color. Sin racha ni mejor
+  racha en Progreso (el usuario las quitó). Filtro en variable `progF`.
 
 ## Diseño (decidido por el usuario)
 - Fondo negro #000, acento verde lima #C6FF34, letras blancas.
