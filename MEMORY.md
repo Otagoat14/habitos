@@ -26,6 +26,10 @@ aporte.
   en la fila donde cambia (según el jueves). Más período = más filas hacia abajo, mismo
   tamaño de cuadro. El usuario rechazó: cuadros que se achican, bloques separados con
   etiquetas entre ellos, y mapas de semanas en columnas (no se entendían los meses).
+- Debajo del mapa: gráfico de línea "Cumplimiento por semana" (función `trend`), estilo
+  de `inspiracion/Screenshot...png`: promedio grande, insignia ↑/↓ pts vs semana pasada,
+  eje Y 0–100 % a la derecha, meses abajo. Respeta filtro y período. Lo pendiente de
+  hoy no cuenta como fallo; semanas sin hábitos quedan sin línea.
 
 ## Diseño (decidido por el usuario)
 - Fondo negro #000, acento verde lima #C6FF34, letras blancas.

@@ -110,6 +110,18 @@ nav button[aria-selected=true] svg{stroke:var(--band)}
 .heat i{aspect-ratio:1;border-radius:3px;background:var(--soft)}
 .heat i.on{background:var(--c)}.heat i.no{opacity:.4}.heat i.fut{visibility:hidden}
 .heat i.l1,.scale i.l1{background:rgba(198,255,52,.16)}.heat i.l2,.scale i.l2{background:rgba(198,255,52,.4)}.heat i.l3,.scale i.l3{background:rgba(198,255,52,.68)}.heat i.l4,.scale i.l4{background:var(--band)}
+.trend{padding:20px 0 8px}
+.thd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.thd .tl{color:var(--mute);font-size:10.5px;margin:0}
+.thd .tv{margin:6px 0 0;display:flex;align-items:baseline;gap:8px}
+.thd .tv strong{font-family:var(--disp);font-size:48px;line-height:.9;font-weight:400}
+.thd .tv span{color:var(--mute);font-size:14px}
+.tb{text-align:right;flex:none}
+.tb .badge{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:700;font-size:14px;background:rgba(198,255,52,.12);color:var(--band)}
+.tb .badge.down{background:rgba(255,107,91,.14);color:#ff6b5b}.tb .badge.eq{background:var(--soft);color:var(--mute)}
+.tb small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.trend svg{display:block;width:100%;height:auto;margin-top:14px;color:var(--c)}
+.trend svg text{fill:var(--mute);font:500 10px "JetBrains Mono",monospace}
 .scale{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:10px;color:var(--mute);font-size:12px}
 .scale i.on{background:var(--c)}
 .scale i{width:13px;height:13px;border-radius:3px;background:var(--soft)}.scale i:first-of-type{margin-left:4px}.scale i:last-of-type{margin-right:4px}
@@ -381,7 +393,42 @@ function renderProg(){
     <div class="card" style="--c:${h?okColor(h.color):'var(--band)'}">
       <div class="heat cal">${rows}</div>
       <div class="scale" aria-hidden="true">${scale}</div>
-    </div>`;
+    </div>`+trend(h,W,t);
+}
+// gráfico de tendencia: % cumplido de cada semana del período (lo pendiente de hoy no cuenta como fallo)
+function trend(h,W,t){
+  const hs=h?[h]:list(),st=hs.map(x=>startOf(x)),top=add(t,-((t.getDay()+6)%7));
+  const weeks=[];let A=0,B=0;
+  for(let w=W-1;w>=0;w--){
+    const m=add(top,-7*w);let a=0,b=0;
+    for(let i=0;i<7;i++){const d=add(m,i);if(d>t)break;const k=key(d),past=d<t;
+      hs.forEach((x,j)=>{if(d<st[j]||!sched(x,d))return;const dn=isDone(x,k);if(dn||past){b++;if(dn)a++}})}
+    A+=a;B+=b;weeks.push({m,p:b?a/b:null});
+  }
+  const n=weeks.length,cur=weeks[n-1].p,prev=n>1?weeks[n-2].p:null;
+  let badge='';
+  if(cur!=null&&prev!=null){const d=Math.round((cur-prev)*100);
+    badge=`<span class="badge ${d>0?'':d<0?'down':'eq'}">${d>0?'↑ ':d<0?'↓ ':''}${Math.abs(d)} pts</span><small>vs semana pasada</small>`}
+  // dibujo (viewBox 340×150): eje Y a la derecha 0–100 %, meses abajo
+  const L=6,R=300,T=10,Bt=122,x=i=>n>1?L+i*(R-L)/(n-1):(L+R)/2,y=p=>Bt-p*(Bt-T);
+  let path='',pen=false,dots='',lab=[],pm=-1;
+  weeks.forEach((wk,i)=>{
+    const mo=add(wk.m,3).getMonth();if(mo!==pm){lab.push([x(i),MON[mo],i===0]);pm=mo}
+    if(wk.p==null){pen=false;return}
+    path+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(wk.p).toFixed(1);pen=true;
+    if(n<=26||i===n-1)dots+=`<circle cx="${x(i).toFixed(1)}" cy="${y(wk.p).toFixed(1)}" r="${i===n-1?5:3.5}" fill="currentColor" stroke="#000" stroke-width="2"/>`;
+  });
+  // meses: se omite una etiqueta si la siguiente queda demasiado cerca
+  const ext=l=>l[2]?[l[0],l[0]+19]:[l[0]-10,l[0]+10];   // ancho aproximado de cada etiqueta
+  const labs=lab.filter((l,k)=>!lab[k+1]||ext(lab[k+1])[0]-ext(l)[1]>=2).map(([lx,tx,first])=>`<text x="${lx.toFixed(1)}" y="142" text-anchor="${first?'start':'middle'}">${tx}</text>`).join('');
+  const grid=[1,.5,0].map(p=>`<line x1="${L}" x2="${R}" y1="${y(p)}" y2="${y(p)}" stroke="#262626" stroke-dasharray="${p?'3 4':'0'}"/><text x="334" y="${y(p)+3.5}" text-anchor="end">${p*100}%</text>`).join('');
+  return `<div class="trend" style="--c:${h?okColor(h.color):'var(--band)'}">
+    <div class="thd"><div><p class="mono tl">Cumplimiento por semana</p>
+      <p class="tv"><strong>${B?Math.round(A/B*100):0}%</strong><span>promedio</span></p></div>
+      <div class="tb">${badge}</div></div>
+    <svg viewBox="0 0 340 150" role="img" aria-label="Porcentaje cumplido por semana">${grid}
+      <path d="${path}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}${labs}</svg>
+  </div>`;
 }
 function openFilter(){$('fMenu').hidden=false;$('fBtn').setAttribute('aria-expanded','true');const c=$('fMenu').querySelector('[aria-checked=true]');c&&c.focus()}
 function closeFilter(focus){if($('fMenu').hidden)return;$('fMenu').hidden=true;$('fBtn').setAttribute('aria-expanded','false');if(focus)$('fBtn').focus()}
