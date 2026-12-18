@@ -9,9 +9,6 @@ aporte.
   "Guardar copia" y "Cargar copia". Ya no está en Progreso (al usuario le parecía feo).
 - Existe también una copia como artifact de claude.ai (guarda en la cuenta); no se
   mantiene sincronizada salvo que el usuario lo pida.
-- Racha con fueguito LIMA (no rojo) a la derecha del número grande de Hoy (`#streak`):
-  días seguidos con todo cumplido. lit = hoy completo (relleno lima + brillo + animación
-  al encenderse), pend = racha viva pero falta hoy (contorno lima), off = gris.
 - Pantalla Hoy: número grande (Hoy/Ayer/día + hábitos hechos), fila de 3 estadísticas
   (cumplimiento 30 días, racha de días completos, mejor), semana en cuadritos y
   tarjetas de hábito simples (botón, nombre, ⋯).
@@ -42,6 +39,8 @@ aporte.
   no con barritas. Ninguno cumplido = vacío. Función `lvl(a,b)` compartida por la semana
   de Hoy y el mapa general: ≤34% tenue, ≤50% medio, >50% fuerte, 100% lima sólido.
 - Tarjetas de hábito sin info extra (ni racha ni historial); sin leyenda en Hoy.
+- Se probó una racha con fueguito lima junto al número grande de Hoy y al usuario NO le
+  gustó: se quitó (revert). No volver a proponer la flama.
 - El botón para marcar un hábito es un CÍRCULO (no cuadro): al usuario le gusta así.
   Al rediseñar, no cambiar formas de elementos que no pidió cambiar.
 - Probó letras lima sobre negro (invertido) y prefirió letras blancas.
