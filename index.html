@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hábitos</title>
-<meta name="claude:search" content="Un registro de hábitos diario pensado para el celular. Marcas cada hábito con un toque, ves tu racha, eliges qué días toca cada uno y revisas tu progreso en un mapa de calor de las últimas semanas. Fondo negro con acentos verde lima, un número enorme con los hábitos hechos del día, rachas y un historial en cuadritos por hábito. También llamado habit tracker, seguimiento de rutinas o checklist diario.">
+<meta name="claude:search" content="Un registro de hábitos diario pensado para el celular. Marcas cada hábito con un toque, ves tu racha, eliges qué días toca cada uno y revisas tu progreso en un mapa de calor de las últimas semanas. Fondo negro con acentos verde lima, un número enorme con los hábitos hechos del día, rachas y la semana en cuadritos. También llamado habit tracker, seguimiento de rutinas o checklist diario.">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -67,20 +67,7 @@ ul{list-style:none;margin:0;padding:0}
 .chk:active{transform:scale(.92)}
 .h .info{flex:1}
 .h .name{font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.h .meta{color:var(--mute);margin-top:4px;font-size:10px;letter-spacing:.12em}
-.h .meta b{color:var(--ink);font-weight:700}
-.hist{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin-top:14px}
-.hist i{aspect-ratio:1;border-radius:4px;background:var(--soft)}
-.hist i.on{background:var(--c)}
-.hist i.miss{background:transparent;border:1px solid var(--miss)}
-.hist i.rest{background:transparent;border:1px dashed #333}
-.hist i.today{background:transparent;border:1.5px solid var(--c)}
-.hist i.today.on{background:var(--c)}
 .h.rest{opacity:.55}.h.rest .chk{border-style:dashed}
-.keys{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px;color:var(--mute);font-size:9.5px}
-.keys span{display:flex;align-items:center;gap:7px}
-.keys i{width:11px;height:11px;border-radius:3px;flex:none}
-.keys .k1{background:var(--band)}.keys .k2{border:1.5px solid var(--band)}.keys .k3{background:var(--soft)}.keys .k4{border:1px solid var(--miss)}.keys .k5{border:1px dashed #555}
 .more{width:44px;height:44px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--mute)}
 .more svg{width:22px;height:22px;fill:currentColor}
 .empty{padding:28px 0 8px}
@@ -163,7 +150,6 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border
       </div>
       <div class="sec m"><h2 class="mono">Hábitos</h2><span id="daySub" class="mono"></span></div>
       <ul id="list"></ul>
-      <div class="keys mono" id="keys" aria-hidden="true"><span><i class="k1"></i>Hecho</span><span><i class="k2"></i>Hoy</span><span><i class="k3"></i>Pendiente</span><span><i class="k4"></i>Fallado</span><span><i class="k5"></i>Descanso</span></div>
       <div class="empty" id="empty" hidden>
         <h2>Empieza con un hábito</h2>
         <p>Toca una idea para agregarla o crea el tuyo con el botón de abajo.</p>
@@ -308,19 +294,15 @@ function renderList(){
   const d=parse(sel),t=key(today()),hs=list();
   const [a,b]=dayProgress(sel);
   $('daySub').textContent=hs.length?(b?(a===b?'¡Todo listo!':`${b-a} por hacer`):'Día de descanso'):'';
-  $('empty').hidden=!(loaded&&!hs.length);$('keys').hidden=!hs.length;
+  $('empty').hidden=!(loaded&&!hs.length);
   $('list').innerHTML=hs.map(h=>{
-    const on=isDone(h,sel),rest=!sched(h,d),s=streak(h),st=startOf(h);
-    let hist='';for(let i=13;i>=0;i--){const x=add(today(),-i),xk=key(x),dn=isDone(h,xk);
-      hist+=`<i class="${x<st&&!dn?'':dn?'on':!sched(h,x)?'rest':i?'miss':''}${i?'':' today'}"></i>`}
+    const on=isDone(h,sel),rest=!sched(h,d);
     return `<li class="h${rest&&!on?' rest':''}" style="--c:${okColor(h.color)}" data-id="${esc(h.id)}">
       <div class="row">
       <button class="chk" data-act="tog" aria-pressed="${on}" aria-label="Marcar ${esc(h.name)}"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
-      <div class="info"><div class="name">${esc(h.name)}</div>
-      <div class="meta mono">${rest?'No toca este día · ':''}Racha <b>${s}</b> · Mejor <b>${best(h)}</b></div></div>
+      <div class="info"><div class="name">${esc(h.name)}</div></div>
       <button class="more" data-act="edit" aria-label="Editar ${esc(h.name)}"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
       </div>
-      <div class="hist" aria-hidden="true">${hist}</div>
     </li>`}).join('');
   if(!loaded)$('list').innerHTML='<li class="note">Cargando tus hábitos…</li>';
 }
