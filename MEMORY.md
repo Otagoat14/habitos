@@ -9,6 +9,9 @@ aporte.
   "Guardar copia" y "Cargar copia". Ya no está en Progreso (al usuario le parecía feo).
 - Existe también una copia como artifact de claude.ai (guarda en la cuenta); no se
   mantiene sincronizada salvo que el usuario lo pida.
+- Racha con fueguito LIMA (no rojo) a la derecha del número grande de Hoy (`#streak`):
+  días seguidos con todo cumplido. lit = hoy completo (relleno lima + brillo + animación
+  al encenderse), pend = racha viva pero falta hoy (contorno lima), off = gris.
 - Pantalla Hoy: número grande (Hoy/Ayer/día + hábitos hechos), fila de 3 estadísticas
   (cumplimiento 30 días, racha de días completos, mejor), semana en cuadritos y
   tarjetas de hábito simples (botón, nombre, ⋯).
