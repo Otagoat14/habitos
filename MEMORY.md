@@ -1,0 +1,32 @@
+# MEMORY.md — Habit-Tracker
+Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo que ya no
+aporte.
+
+## Estado actual
+- PWA instalable publicada en https://otagoat14.github.io/habitos/ (repo Otagoat14/habitos, rama main).
+- Datos en localStorage del celular (clave `habitos.v1`); copia de seguridad JSON en Progreso.
+- Existe también una copia como artifact de claude.ai (guarda en la cuenta); no se
+  mantiene sincronizada salvo que el usuario lo pida.
+- Pantalla Hoy: número grande (Hoy/Ayer/día + hábitos hechos), fila de 3 estadísticas
+  (cumplimiento 30 días, racha de días completos, mejor), semana en cuadritos y
+  tarjetas de hábito simples (botón, nombre, ⋯).
+- Pantalla Progreso: mapa de calor general (tono de lima según % cumplido del día) y
+  un mapa por hábito.
+
+## Diseño (decidido por el usuario)
+- Fondo negro #000, acento verde lima #C6FF34, letras blancas.
+- Estilo de referencia: `inspiracion/` (números grandes Bebas Neue, etiquetas en
+  JetBrains Mono en mayúsculas, cuadritos tipo historial).
+- Progreso de un día se muestra con la tonalidad del lima (más intenso = más cumplido),
+  no con barritas. Ninguno cumplido = vacío.
+- Probó letras lima sobre negro (invertido) y prefirió letras blancas.
+- Ícono: fondo lima con check negro.
+
+## Aprendizajes y errores a evitar
+- Chrome en Android actualiza el ícono instalado ~1 vez al día y puede pedir confirmación;
+  si es acceso directo (no "Instalar app") nunca se actualiza: reinstalar.
+- Al probar en local, el service worker puede servir una versión vieja: desregistrarlo
+  y borrar cachés antes de revisar.
+
+## Próximos pasos
+- Posible: "congelar racha" como en la referencia (el usuario no lo ha pedido).
