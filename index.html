@@ -25,7 +25,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 button:focus-visible,input:focus-visible{outline:3px solid var(--band);outline-offset:2px}
 .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:500}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:40px}
-.hero-top>span{color:var(--band);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.hero-top>span{color:var(--band);display:flex;align-items:center;gap:8px;white-space:nowrap;min-width:0}
+#date{overflow:hidden;text-overflow:ellipsis}
 #install{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--band);color:var(--band);flex:none}
 .hero{display:flex;align-items:flex-end;gap:16px;margin:22px 0 0;font-weight:400}
 .hero .lbl{font-family:var(--disp);color:var(--band);font-size:clamp(46px,14vw,64px);line-height:.8}
