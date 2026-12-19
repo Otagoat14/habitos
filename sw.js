@@ -1,5 +1,5 @@
 // Hace que la app abra sin conexión. Cambia VERSION al publicar cambios grandes.
-const VERSION = 'habitos-v3';
+const VERSION = 'habitos-v4';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -32,5 +32,27 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => hit);
     return hit || net;
+  }));
+});
+
+// Notificaciones que manda el servidor (carpeta avisos/).
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Hábitos', {
+    body: d.body || 'Revisa tus hábitos de hoy',
+    tag: d.tag || 'habitos',
+    icon: 'icons/icon-192.png',
+    badge: 'icons/badge-96.png',
+    lang: 'es',
+  }));
+});
+
+// Al tocar la notificación: abrir la app (o traerla al frente si ya está abierta).
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
+    for (const w of ws) if ('focus' in w) return w.focus();
+    return self.clients.openWindow('./');
   }));
 });
