@@ -32,21 +32,21 @@ aporte.
   hoy no cuenta como fallo; semanas sin hábitos quedan sin línea.
 - Sonidos (Web Audio, sin archivos): tic al marcar, melodía al completar el día, tono
   suave al desmarcar. Botón de bocina en Hoy (`#sndBtn`), se recuerda en `habitos.sonido`.
-- Notificaciones: campana en Hoy (`#ntBtn`, oculta mientras `AVISOS`/`VAPID` estén vacíos
-  en index.html) → ventana `#nt` con 3 avisos: diario 20:00 (si falta algo), racha en
-  peligro 22:00 (racha ≥3 y falta algo), resumen domingo 21:00. Servidor en `avisos/`
-  (Cloudflare Worker + KV, cron cada 15 min, Web Push propio verificado con RFC 8291).
-  La app solo le manda números (faltan, total, racha, % semana), nunca nombres.
-  PENDIENTE: el usuario debe crear cuenta Cloudflare y hacer `npx wrangler login`; luego
-  crear KV, VAPID (privada como secreto), deploy y llenar AVISOS/VAPID.
+- Notificaciones: campana en Hoy (`#ntBtn`) → ventana `#nt` con 3 avisos: diario 20:00
+  (si falta algo), racha en peligro 22:00 (racha ≥3 y falta algo), resumen domingo 21:00.
+  Servidor en `avisos/`: Cloudflare Worker https://habitos-avisos.habitos-36de87.workers.dev
+  (cuenta del usuario, KV `DB`, cron cada 15 min, Web Push propio verificado con RFC 8291).
+  Publicar cambios: `npx wrangler@4.176.0 deploy` desde avisos/. La clave privada VAPID
+  solo existe como secreto `VAPID_PRIVATE` en Cloudflare: si se pierde, generar otro par,
+  cambiar VAPID en index.html y VAPID_PUBLIC en wrangler.toml (todos deben reactivar).
+  La app solo manda números (faltan, total, racha, % semana), nunca nombres.
 
 ## Diseño (decidido por el usuario)
 - Fondo negro #000, acento verde lima #C6FF34, letras blancas.
 - Estilo de referencia: `inspiracion/` (números grandes Bebas Neue, etiquetas en
   JetBrains Mono en mayúsculas, cuadritos tipo historial).
-- Progreso de un día se muestra con la tonalidad del lima (más intenso = más cumplido),
-  no con barritas. Ninguno cumplido = vacío. Función `lvl(a,b)` compartida por la semana
-  de Hoy y el mapa general: ≤34% tenue, ≤50% medio, >50% fuerte, 100% lima sólido.
+- Progreso de un día = tonalidad del lima, no barritas (`lvl(a,b)`: ≤34% tenue, ≤50%
+  medio, >50% fuerte, 100% sólido).
 - Tarjetas de hábito sin info extra (ni racha ni historial); sin leyenda en Hoy.
 - Se probó una racha con fueguito lima junto al número grande de Hoy y al usuario NO le
   gustó: se quitó (revert). No volver a proponer la flama.
@@ -60,6 +60,3 @@ aporte.
   si es acceso directo (no "Instalar app") nunca se actualiza: reinstalar.
 - Al probar en local, el service worker puede servir una versión vieja: desregistrarlo
   y borrar cachés antes de revisar.
-
-## Próximos pasos
-- Posible: "congelar racha" como en la referencia (el usuario no lo ha pedido).
