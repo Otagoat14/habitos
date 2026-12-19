@@ -30,6 +30,15 @@ aporte.
   de `inspiracion/Screenshot...png`: promedio grande, insignia ↑/↓ pts vs semana pasada,
   eje Y 0–100 % a la derecha, meses abajo. Respeta filtro y período. Lo pendiente de
   hoy no cuenta como fallo; semanas sin hábitos quedan sin línea.
+- Sonidos (Web Audio, sin archivos): tic al marcar, melodía al completar el día, tono
+  suave al desmarcar. Botón de bocina en Hoy (`#sndBtn`), se recuerda en `habitos.sonido`.
+- Notificaciones: campana en Hoy (`#ntBtn`, oculta mientras `AVISOS`/`VAPID` estén vacíos
+  en index.html) → ventana `#nt` con 3 avisos: diario 20:00 (si falta algo), racha en
+  peligro 22:00 (racha ≥3 y falta algo), resumen domingo 21:00. Servidor en `avisos/`
+  (Cloudflare Worker + KV, cron cada 15 min, Web Push propio verificado con RFC 8291).
+  La app solo le manda números (faltan, total, racha, % semana), nunca nombres.
+  PENDIENTE: el usuario debe crear cuenta Cloudflare y hacer `npx wrangler login`; luego
+  crear KV, VAPID (privada como secreto), deploy y llenar AVISOS/VAPID.
 
 ## Diseño (decidido por el usuario)
 - Fondo negro #000, acento verde lima #C6FF34, letras blancas.
