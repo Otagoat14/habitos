@@ -1,0 +1,17 @@
+# Servidor de notificaciones de Hábitos en Cloudflare Workers (plan gratuito).
+# Publicar: npx wrangler deploy   (desde esta carpeta)
+# La clave privada VAPID va como secreto: npx wrangler secret put VAPID_PRIVATE
+name = "habitos-avisos"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "DB"
+id = "PENDIENTE"
+
+[vars]
+VAPID_PUBLIC = "PENDIENTE"
+VAPID_SUBJECT = "https://otagoat14.github.io/habitos/"
