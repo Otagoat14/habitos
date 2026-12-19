@@ -644,8 +644,8 @@ $('imp').addEventListener('change',async e=>{
 });
 
 /* ---------- notificaciones (servidor en avisos/) ---------- */
-const AVISOS='';   // dirección del servidor; vacía = sin notificaciones
-const VAPID='';    // su clave pública
+const AVISOS='https://habitos-avisos.habitos-36de87.workers.dev';   // dirección del servidor; vacía = sin notificaciones
+const VAPID='BLUACfNE86jMmUQDgNYJNT8kDBMGhIIbXUbJ7Fc0tfkk2FdHuJTIw5WfIHIlp0AjvahcrHSjmyNXAIq4xS57eVg';    // su clave pública
 const NKEY='habitos.avisos';
 const NDEF={daily:{on:true,at:'20:00'},streak:{on:true,at:'22:00'},weekly:{on:true,at:'21:00'}};
 let nt={id:'',on:false,ep:'',last:'',prefs:NDEF};

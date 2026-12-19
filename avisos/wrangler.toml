@@ -10,8 +10,8 @@ crons = ["*/15 * * * *"]
 
 [[kv_namespaces]]
 binding = "DB"
-id = "PENDIENTE"
+id = "05c1aa6258a14fb8bd96272b11a26fc2"
 
 [vars]
-VAPID_PUBLIC = "PENDIENTE"
+VAPID_PUBLIC = "BLUACfNE86jMmUQDgNYJNT8kDBMGhIIbXUbJ7Fc0tfkk2FdHuJTIw5WfIHIlp0AjvahcrHSjmyNXAIq4xS57eVg"
 VAPID_SUBJECT = "https://otagoat14.github.io/habitos/"
